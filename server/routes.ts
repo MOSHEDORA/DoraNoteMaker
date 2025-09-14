@@ -22,10 +22,15 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024, // 10MB limit
   },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
+    // Enhanced PDF validation - check both mimetype and file extension
+    // Note: file.size is not available at filter time, so we rely on limits.fileSize
+    const isPdfMimetype = file.mimetype === 'application/pdf';
+    const isPdfExtension = file.originalname.toLowerCase().endsWith('.pdf');
+    
+    if (isPdfMimetype && isPdfExtension) {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF files are allowed'));
+      cb(new Error('Only PDF files are allowed (check file extension and format)'));
     }
   },
 });
